@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomiary Spodni - Allegro</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: Arial, sans-serif; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.card { 
+    max-width: 500px; 
+    width: 100%;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+.header { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 30px;
+    text-align: center;
+    color: white;
+}
+.header h1 { 
+    font-size: 28px; 
+    margin-bottom: 5px;
+}
+.header p { 
+    font-size: 14px;
+    opacity: 0.9;
+}
+.body {
+    padding: 30px;
+}
+.field {
+    margin-bottom: 25px;
+}
+.field label {
+    display: block;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+.field small {
+    display: block;
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+.input-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.field input {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 18px;
+    text-align: center;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.field input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+.unit {
+    font-weight: 600;
+    color: #888;
+}
+.wynik {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    padding: 25px;
+    margin: 25px 0;
+    display: none;
+}
+.wynik.widoczny {
+    display: block;
+    animation: pojawSie 0.3s ease;
+}
+@keyframes pojawSie {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.wynik h3 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+.linia-wymiaru {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.linia-wymiaru:last-child {
+    margin-bottom: 0;
+}
+.etykieta {
+    color: #666;
+    font-weight: 500;
+}
+.wartosc {
+    color: #667eea;
+    font-weight: 700;
+    font-size: 20px;
+}
+.tekst-do-kopiowania {
+    background: white;
+    border: 2px dashed #667eea;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #333;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+.btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 15px;
+}
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.btn-kopiuj {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+.btn-kopiuj:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+}
+.btn-reset {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+}
+.btn-reset:hover {
+    background: #667eea;
+    color: white;
+}
+.komunikat {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 600;
+    display: none;
+}
+.komunikat.pokaz {
+    display: block;
+    animation: pojawSie 0.3s;
+}
+.komunikat.sukces {
+    background: #d4edda;
+    color: #155724;
+    border: 2px solid #c3e6cb;
+}
+.info-email {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #856404;
+}
+.info-email strong {
+    display: block;
+    margin-bottom: 5px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>👖 Pomiary Spodni</h1>
+        <p>Asystent zakupów Allegro</p>
+    </div>
+    
+    <div class="body">
+        <div class="field">
+            <label>1️⃣ Obwód talii</label>
+            <small>Najwęższe miejsce, powyżej pępka</small>
+            <div class="input-box">
+                <input type="number" id="talia" placeholder="72" min="50" max="150" step="0.5">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label>2️⃣ Obwód bioder</label>
+            <small>Najszersze miejsce wokół pośladków</small>
+            <div class="input-box">
+                <input type="number" id="biodra" placeholder="98" min="60" max="180" step="0.5">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label>3️⃣ Długość nogawki</label>
+            <small>Od kroku do końca kostki (wewnętrzna)</small>
+            <div class="input-box">
+                <input type="number" id="dlugosc" placeholder="78" min="50" max="110" step="0.5">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <div class="wynik" id="wynik">
+            <h3>📋 Twoje wymiary do zamówienia</h3>
+            
+            <div class="linia-wymiaru">
+                <span class="etykieta">Talia:</span>
+                <span class="wartosc" id="w-talia">-</span>
+            </div>
+            <div class="linia-wymiaru">
+                <span class="etykieta">Biodra:</span>
+                <span class="wartosc" id="w-biodra">-</span>
+            </div>
+            <div class="linia-wymiaru">
+                <span class="etykieta">Długość:</span>
+                <span class="wartosc" id="w-dlugosc">-</span>
+            </div>
+
+            <div class="tekst-do-kopiowania" id="tekst"></div>
+
+            <button class="btn btn-kopiuj" id="btnKopiuj">
+                📋 Kopiuj wszystko
+            </button>
+
+            <div class="info-email">
+                <strong>💡 Jak użyć:</strong>
+                Kliknij "Kopiuj wszystko" i wklej w wiadomości do sprzedawcy na Allegro lub wyślij sobie e-mailem na: <strong>s.miszta@interia.pl</strong>
+            </div>
+
+            <button class="btn btn-reset" onclick="location.reload()">
+                🔄 Nowy pomiar
+            </button>
+        </div>
+
+        <div class="komunikat" id="komunikat"></div>
+    </div>
+</div>
+
+<script>
+const pola = {
+    talia: document.getElementById('talia'),
+    biodra: document.getElementById('biodra'),
+    dlugosc: document.getElementById('dlugosc')
+};
+
+let czasOpóźnienia;
+
+Object.values(pola).forEach(pole => {
+    pole.addEventListener('input', () => {
+        clearTimeout(czasOpóźnienia);
+        czasOpóźnienia = setTimeout(aktualizuj, 1200);
+    });
+    pole.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            clearTimeout(czasOpóźnienia);
+            aktualizuj();
+        }
+    });
+});
+
+document.getElementById('btnKopiuj').addEventListener('click', kopiuj);
+
+function aktualizuj() {
+    const t = pola.talia.value;
+    const b = pola.biodra.value;
+    const d = pola.dlugosc.value;
+    
+    if (t && b && d) {
+        document.getElementById('w-talia').textContent = t + ' cm';
+        document.getElementById('w-biodra').textContent = b + ' cm';
+        document.getElementById('w-dlugosc').textContent = d + ' cm';
+        
+        const tekst = `WYMIARY SPODNI - Zamówienie Allegro
+========================================
+
+Talia: ${t} cm
+Biodra: ${b} cm
+Długość nogawki: ${d} cm
+
+Data: ${new Date().toLocaleString('pl-PL')}
+
+Proszę uwzględnić te wymiary w zamówieniu.`;
+        
+        document.getElementById('tekst').textContent = tekst;
+        document.getElementById('wynik').classList.add('widoczny');
+        
+        // Przewiń do wyniku
+        setTimeout(() => {
+            document.getElementById('wynik').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'nearest' 
+            });
+        }, 100);
+    } else {
+        document.getElementById('wynik').classList.remove('widoczny');
+    }
+}
+
+function kopiuj() {
+    const tekst = document.getElementById('tekst').textContent;
+    
+    navigator.clipboard.writeText(tekst).then(() => {
+        pokazKomunikat('✅ Skopiowano! Możesz wkleić w wiadomości na Allegro', true);
+    }).catch(() => {
+        // Zapasowa metoda kopiowania
+        const textarea = document.createElement('textarea');
+        textarea.value = tekst;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        pokazKomunikat('✅ Skopiowano! Możesz wkleić w wiadomości na Allegro', true);
+    });
+}
+
+function pokazKomunikat(tresc, sukces) {
+    const kom = document.getElementById('komunikat');
+    kom.textContent = tresc;
+    kom.className = 'komunikat pokaz ' + (sukces ? 'sukces' : '');
+    
+    setTimeout(() => {
+        kom.classList.remove('pokaz');
+    }, 4000);
+}
+
+// Auto-focus na pierwsze pole
+window.addEventListener('load', () => {
+    pola.talia.focus();
+});
+</script>
+</body>
+</html>
